@@ -10,7 +10,9 @@ final class VenueCache {
     var address: String?
     var latitude: Double
     var longitude: Double
-    var authorRating: Double?
+    var authorRating: Int?
+    var cleanlinessRating: Int?
+    var computedRating: Double?
     var isPublished: Bool
     var updatedAt: Date
 
@@ -23,6 +25,8 @@ final class VenueCache {
         self.latitude = venue.latitude
         self.longitude = venue.longitude
         self.authorRating = venue.authorRating
+        self.cleanlinessRating = venue.cleanlinessRating
+        self.computedRating = venue.computedRating
         self.isPublished = venue.isPublished
         self.updatedAt = venue.updatedAt
     }

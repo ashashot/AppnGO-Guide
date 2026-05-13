@@ -5,7 +5,7 @@ struct Dish: Codable, Identifiable {
     let venueId: UUID
     let name: String
     let description: String?
-    let authorRating: Double?
+    let authorRating: Int?
     let createdAt: Date
     let updatedAt: Date
 
@@ -18,7 +18,9 @@ struct Dish: Codable, Identifiable {
         case updatedAt = "updated_at"
     }
 
-    var ratingInt: Int? {
-        authorRating.map { Int($0) }
+    var ratingLabel: String? {
+        authorRating.flatMap { DishRating(rawValue: $0)?.label }
     }
+
+    var ratingInt: Int? { authorRating }
 }

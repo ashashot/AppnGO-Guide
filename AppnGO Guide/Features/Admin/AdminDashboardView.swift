@@ -186,7 +186,7 @@ struct AdminVenueDetailView: View {
     private var calculatedRating: Double? {
         let ratings = dishes.compactMap { $0.authorRating }
         guard !ratings.isEmpty else { return nil }
-        return ratings.reduce(0, +) / Double(ratings.count)
+        return Double(ratings.reduce(0, +)) / Double(ratings.count)
     }
 
     var body: some View {
@@ -253,7 +253,10 @@ struct AdminVenueDetailView: View {
             if let address = venue.address { LabeledContent("Address", value: address) }
             LabeledContent("Lat/Lon", value: String(format: "%.5f, %.5f", venue.latitude, venue.longitude))
             if let r = calculatedRating {
-                LabeledContent("Rating (auto)", value: String(format: "%.1f / 10", r))
+                LabeledContent("Avg dish rating", value: String(format: "%.1f / 5", r))
+            }
+            if let display = venue.ratingDisplay {
+                LabeledContent("Computed rating", value: display)
             }
 
             // Publish toggle
@@ -337,8 +340,8 @@ struct AdminVenueDetailView: View {
                         HStack {
                             Text(dish.name).font(.headline)
                             Spacer()
-                            if let r = dish.ratingInt {
-                                Label("\(r)/10", systemImage: "star.fill")
+                            if let label = dish.ratingLabel {
+                                Label(label, systemImage: "star.fill")
                                     .font(.caption).foregroundStyle(.yellow)
                             }
                         }
@@ -429,6 +432,7 @@ struct AdminVenueDetailView: View {
                 latitude: venue.latitude,
                 longitude: venue.longitude,
                 authorRating: venue.authorRating,
+                cleanlinessRating: venue.cleanlinessRating,
                 isPublished: isPublished
             )
         } catch {

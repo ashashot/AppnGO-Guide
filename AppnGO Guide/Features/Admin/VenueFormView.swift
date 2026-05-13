@@ -21,6 +21,12 @@ struct VenueFormView: View {
     @State private var address = ""
     @State private var showMapPicker = false
 
+    // Ratings
+    @State private var hasAuthorRating = false
+    @State private var authorRatingLevel = 3
+    @State private var hasCleanliness = false
+    @State private var cleanlinessLevel = 3
+
     // Photos
     @State private var logoItem: PhotosPickerItem?
     @State private var logoPreview: UIImage?
@@ -45,6 +51,8 @@ struct VenueFormView: View {
                 locationSection
                 citySection
                 categoriesSection
+                authorRatingSection
+                cleanlinessSection
                 photosSection
                 visibilitySection
 
@@ -167,9 +175,50 @@ struct VenueFormView: View {
         }
     }
 
+    private var authorRatingSection: some View {
+        Section("My venue rating") {
+            Toggle("Set rating", isOn: $hasAuthorRating)
+            if hasAuthorRating {
+                Picker("Rating", selection: $authorRatingLevel) {
+                    ForEach(VenueAuthorRating.allCases, id: \.rawValue) { rating in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(rating.label)
+                            Text(rating.hint)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .tag(rating.rawValue)
+                    }
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+            }
+        }
+    }
+
+    private var cleanlinessSection: some View {
+        Section("Cleanliness") {
+            Toggle("Set cleanliness", isOn: $hasCleanliness)
+            if hasCleanliness {
+                Picker("Cleanliness", selection: $cleanlinessLevel) {
+                    ForEach(CleanlinessRating.allCases, id: \.rawValue) { rating in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(rating.label)
+                            Text(rating.hint)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .tag(rating.rawValue)
+                    }
+                }
+                .pickerStyle(.inline)
+                .labelsHidden()
+            }
+        }
+    }
+
     private var photosSection: some View {
         Section("Photos") {
-            // Logo / Cover
             PhotosPicker(selection: $logoItem, matching: .images) {
                 HStack {
                     Label("Logo / Cover", systemImage: "photo")
@@ -186,7 +235,6 @@ struct VenueFormView: View {
                 }
             }
 
-            // Gallery
             PhotosPicker(selection: $galleryItems, maxSelectionCount: 10, matching: .images) {
                 HStack {
                     Label("Gallery (\(galleryItems.count) selected)", systemImage: "photo.on.rectangle")
@@ -209,7 +257,6 @@ struct VenueFormView: View {
                 }
             }
 
-            // Menu photo
             PhotosPicker(selection: $menuItem, matching: .images) {
                 HStack {
                     Label("Menu photo (optional)", systemImage: "menucard")
@@ -249,10 +296,13 @@ struct VenueFormView: View {
                 address: address,
                 latitude: coord.latitude,
                 longitude: coord.longitude,
-                authorRating: nil,
+                authorRating: hasAuthorRating ? authorRatingLevel : nil,
+                cleanlinessRating: hasCleanliness ? cleanlinessLevel : nil,
                 isPublished: isPublished,
                 categoryIds: Array(selectedCategoryIds)
             )
+
+            try? await AdminRepository.shared.recalculateVenueRating(venueId: venue.id)
 
             var sortOrder = 0
             if let img = logoPreview {

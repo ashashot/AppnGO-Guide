@@ -46,7 +46,8 @@ final class AdminRepository {
         address: String?,
         latitude: Double,
         longitude: Double,
-        authorRating: Double?,
+        authorRating: Int?,
+        cleanlinessRating: Int?,
         isPublished: Bool,
         categoryIds: [String]
     ) async throws -> Venue {
@@ -57,7 +58,8 @@ final class AdminRepository {
             let address: String?
             let latitude: Double
             let longitude: Double
-            let author_rating: Double?
+            let author_rating: Int?
+            let cleanliness_rating: Int?
             let is_published: Bool
         }
         let venue: Venue = try await supabase.from("venues")
@@ -69,6 +71,7 @@ final class AdminRepository {
                 latitude: latitude,
                 longitude: longitude,
                 author_rating: authorRating,
+                cleanliness_rating: cleanlinessRating,
                 is_published: isPublished
             ))
             .select()
@@ -95,7 +98,8 @@ final class AdminRepository {
         address: String?,
         latitude: Double,
         longitude: Double,
-        authorRating: Double?,
+        authorRating: Int?,
+        cleanlinessRating: Int?,
         isPublished: Bool
     ) async throws {
         struct Payload: Encodable {
@@ -104,7 +108,8 @@ final class AdminRepository {
             let address: String?
             let latitude: Double
             let longitude: Double
-            let author_rating: Double?
+            let author_rating: Int?
+            let cleanliness_rating: Int?
             let is_published: Bool
         }
         try await supabase.from("venues")
@@ -115,6 +120,7 @@ final class AdminRepository {
                 latitude: latitude,
                 longitude: longitude,
                 author_rating: authorRating,
+                cleanliness_rating: cleanlinessRating,
                 is_published: isPublished
             ))
             .eq("id", value: id.uuidString)
@@ -134,13 +140,13 @@ final class AdminRepository {
         venueId: UUID,
         name: String,
         description: String?,
-        authorRating: Double?
+        authorRating: Int?
     ) async throws -> Dish {
         struct Payload: Encodable {
             let venue_id: String
             let name: String
             let description: String?
-            let author_rating: Double?
+            let author_rating: Int?
         }
         return try await supabase.from("dishes")
             .insert(Payload(
@@ -155,11 +161,11 @@ final class AdminRepository {
             .value
     }
 
-    func updateDish(id: UUID, name: String, description: String?, authorRating: Double?) async throws {
+    func updateDish(id: UUID, name: String, description: String?, authorRating: Int?) async throws {
         struct Payload: Encodable {
             let name: String
             let description: String?
-            let author_rating: Double?
+            let author_rating: Int?
         }
         try await supabase.from("dishes")
             .update(Payload(name: name, description: description?.nilIfEmpty, author_rating: authorRating))
@@ -176,20 +182,12 @@ final class AdminRepository {
 
     // MARK: - Rating
 
+    // Вызывает Postgres-функцию, которая пересчитывает computed_rating по формуле:
+    // bayesian(блюда) × 0.5 + author_rating × 0.3 + cleanliness_rating × 0.2
     func recalculateVenueRating(venueId: UUID) async throws {
-        let dishes: [Dish] = try await supabase.from("dishes")
-            .select()
-            .eq("venue_id", value: venueId.uuidString)
-            .execute()
-            .value
-        let ratings = dishes.compactMap { $0.authorRating }
-        guard !ratings.isEmpty else { return }
-        let avg = ratings.reduce(0, +) / Double(ratings.count)
-
-        struct Payload: Encodable { let author_rating: Double }
-        try await supabase.from("venues")
-            .update(Payload(author_rating: avg))
-            .eq("id", value: venueId.uuidString)
+        struct Params: Encodable { let p_venue_id: String }
+        try await supabase
+            .rpc("recalculate_venue_rating", params: Params(p_venue_id: venueId.uuidString))
             .execute()
     }
 }

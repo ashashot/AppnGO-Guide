@@ -8,8 +8,8 @@ struct DishFormView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
     @State private var description = ""
-    @State private var authorRating: Double = 8
     @State private var hasRating = true
+    @State private var dishRatingLevel = 3
     @State private var photoItems: [PhotosPickerItem] = []
     @State private var photoPreviews: [UIImage] = []
     @State private var isSaving = false
@@ -25,15 +25,22 @@ struct DishFormView: View {
                         .lineLimit(2...5)
                 }
 
-                Section("Rating") {
-                    Toggle("Set author rating", isOn: $hasRating)
+                Section("Dish rating") {
+                    Toggle("Set rating", isOn: $hasRating)
                     if hasRating {
-                        HStack {
-                            Text("\(Int(authorRating))")
-                                .monospacedDigit()
-                                .frame(width: 28)
-                            Slider(value: $authorRating, in: 1...10, step: 1)
+                        Picker("Rating", selection: $dishRatingLevel) {
+                            ForEach(DishRating.allCases, id: \.rawValue) { rating in
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(rating.label)
+                                    Text(rating.hint)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                .tag(rating.rawValue)
+                            }
                         }
+                        .pickerStyle(.inline)
+                        .labelsHidden()
                     }
                 }
 
@@ -106,7 +113,7 @@ struct DishFormView: View {
                 venueId: venueId,
                 name: name.trimmingCharacters(in: .whitespaces),
                 description: description,
-                authorRating: hasRating ? authorRating : nil
+                authorRating: hasRating ? dishRatingLevel : nil
             )
             if !photoPreviews.isEmpty {
                 uploadProgress = "Uploading photos…"
@@ -114,7 +121,6 @@ struct DishFormView: View {
                     _ = try await ImageService.shared.upload(image: img, entityType: "dish", entityId: dish.id, sortOrder: i)
                 }
             }
-            // Recalculate venue rating after dish is added
             try? await AdminRepository.shared.recalculateVenueRating(venueId: venueId)
 
             onSave(dish)

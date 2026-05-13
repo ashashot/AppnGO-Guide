@@ -65,11 +65,11 @@ private struct VenueRowView: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
-                if let rating = venue.ratingInt {
+                if let display = venue.ratingDisplay {
                     HStack(spacing: 3) {
                         Image(systemName: "star.fill")
                             .foregroundStyle(.yellow)
-                        Text("\(rating)")
+                        Text(display)
                     }
                     .font(.caption)
                     .foregroundStyle(.secondary)

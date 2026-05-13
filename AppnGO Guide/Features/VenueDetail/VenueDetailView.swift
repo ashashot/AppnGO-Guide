@@ -95,8 +95,8 @@ struct VenueDetailView: View {
                 }
             }
             Spacer()
-            if let rating = venue.ratingInt {
-                RatingBadge(rating: rating)
+            if let display = venue.ratingDisplay {
+                RatingBadge(display: display)
             }
         }
     }
@@ -116,13 +116,13 @@ struct VenueDetailView: View {
 }
 
 struct RatingBadge: View {
-    let rating: Int
+    let display: String
 
     var body: some View {
-        Text("\(rating)")
+        Text(display)
             .font(.title2.bold())
             .foregroundStyle(.white)
-            .frame(width: 48, height: 48)
+            .frame(width: 56, height: 48)
             .background(.blue, in: RoundedRectangle(cornerRadius: 12))
     }
 }
@@ -142,8 +142,8 @@ struct DishRowView: View {
                 }
             }
             Spacer()
-            if let rating = dish.ratingInt {
-                Text("\(rating)")
+            if let label = dish.ratingLabel {
+                Text(label)
                     .font(.caption.bold())
                     .foregroundStyle(.blue)
             }
