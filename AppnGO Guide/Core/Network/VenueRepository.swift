@@ -77,4 +77,14 @@ final class VenueRepository {
             .execute()
             .value
     }
+
+    func fetchVenueCategories(venueId: UUID) async throws -> [String] {
+        struct Link: Decodable { let category_id: String }
+        let links: [Link] = try await supabase.from("venue_categories")
+            .select("category_id")
+            .eq("venue_id", value: venueId.uuidString)
+            .execute()
+            .value
+        return links.map(\.category_id)
+    }
 }

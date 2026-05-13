@@ -113,7 +113,7 @@ struct AdminDashboardView: View {
     private var venuesSection: some View {
         Section {
             ForEach(viewModel.venues) { venue in
-                NavigationLink(destination: AdminVenueDetailView(venue: venue, categories: viewModel.categories)) {
+                NavigationLink(destination: AdminVenueDetailView(venue: venue, categories: viewModel.categories, cities: viewModel.cities)) {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack {
                             Text(venue.name).font(.headline)
@@ -160,26 +160,31 @@ struct AdminDashboardView: View {
 // MARK: - Venue detail (admin)
 
 struct AdminVenueDetailView: View {
-    let venue: Venue
-    let categories: [Category]
+    @State private var currentVenue: Venue
+    let allCategories: [Category]
+    let allCities: [City]
 
     @State private var dishes: [Dish] = []
     @State private var venueMedia: [Media] = []
     @State private var menuMedia: [Media] = []
     @State private var dishMedia: [UUID: [Media]] = [:]
+    @State private var venueCategories: [String] = []
     @State private var isPublished: Bool
     @State private var isLoading = false
     @State private var isUploading = false
     @State private var showAddDish = false
+    @State private var showEditVenue = false
+    @State private var logoPickerItem: PhotosPickerItem?
     @State private var galleryPickerItem: PhotosPickerItem?
     @State private var menuPickerItem: PhotosPickerItem?
     @State private var error: String?
     @State private var photoViewerIndex: Int?
     @State private var menuViewerURL: URL?
 
-    init(venue: Venue, categories: [Category]) {
-        self.venue = venue
-        self.categories = categories
+    init(venue: Venue, categories: [Category], cities: [City]) {
+        self._currentVenue = State(initialValue: venue)
+        self.allCategories = categories
+        self.allCities = cities
         _isPublished = State(initialValue: venue.isPublished)
     }
 
@@ -192,6 +197,7 @@ struct AdminVenueDetailView: View {
     var body: some View {
         List {
             infoSection
+            logoSection
             venuePhotosSection
             menuPhotoSection
             dishesSection
@@ -200,14 +206,35 @@ struct AdminVenueDetailView: View {
                 Section { Text(e).foregroundStyle(.red).font(.footnote) }
             }
         }
-        .navigationTitle(venue.name)
+        .navigationTitle(currentVenue.name)
         .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Edit") { showEditVenue = true }
+            }
+        }
         .task { await load() }
         .overlay { if isUploading { uploadingOverlay } }
         .sheet(isPresented: $showAddDish) {
-            DishFormView(venueId: venue.id) { dish in
+            DishFormView(venueId: currentVenue.id) { dish in
                 dishes.append(dish)
             }
+        }
+        .sheet(isPresented: $showEditVenue) {
+            VenueFormView(
+                venue: currentVenue,
+                initialCategoryIds: venueCategories,
+                cities: allCities,
+                categories: allCategories
+            ) { updated in
+                currentVenue = updated
+                isPublished = updated.isPublished
+            }
+        }
+        .onChange(of: logoPickerItem) {
+            guard let item = logoPickerItem else { return }
+            logoPickerItem = nil
+            Task { await uploadLogo(item: item) }
         }
         .onChange(of: galleryPickerItem) {
             guard let item = galleryPickerItem else { return }
@@ -250,18 +277,54 @@ struct AdminVenueDetailView: View {
 
     private var infoSection: some View {
         Section("Info") {
-            if let address = venue.address { LabeledContent("Address", value: address) }
-            LabeledContent("Lat/Lon", value: String(format: "%.5f, %.5f", venue.latitude, venue.longitude))
+            if let address = currentVenue.address { LabeledContent("Address", value: address) }
+            LabeledContent("Lat/Lon", value: String(format: "%.5f, %.5f", currentVenue.latitude, currentVenue.longitude))
             if let r = calculatedRating {
                 LabeledContent("Avg dish rating", value: String(format: "%.1f / 5", r))
             }
-            if let display = venue.ratingDisplay {
+            if let display = currentVenue.ratingDisplay {
                 LabeledContent("Computed rating", value: display)
             }
 
-            // Publish toggle
             Toggle("Published", isOn: $isPublished)
                 .onChange(of: isPublished) { Task { await togglePublished() } }
+        }
+    }
+
+    private var currentLogo: Media? { venueMedia.first }
+
+    private var logoSection: some View {
+        Section("Logo / Cover") {
+            if let logo = currentLogo {
+                VStack(alignment: .leading, spacing: 8) {
+                    Button {
+                        photoViewerIndex = 0
+                    } label: {
+                        AsyncImage(url: logo.thumbURL) { img in
+                            img.resizable().scaledToFit()
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 200)
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                        } placeholder: {
+                            Color.gray.opacity(0.15).frame(height: 200)
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    Button(role: .destructive) {
+                        Task { await deleteLogo(logo) }
+                    } label: {
+                        Label("Delete logo", systemImage: "trash")
+                            .font(.caption)
+                    }
+                }
+            }
+            PhotosPicker(selection: $logoPickerItem, matching: .images) {
+                Label(
+                    currentLogo == nil ? "Add logo" : "Replace logo",
+                    systemImage: currentLogo == nil ? "plus.circle" : "arrow.triangle.2.circlepath"
+                )
+            }
         }
     }
 
@@ -371,7 +434,7 @@ struct AdminVenueDetailView: View {
                         for i in indexSet {
                             try? await AdminRepository.shared.deleteDish(id: dishes[i].id)
                             dishes.remove(at: i)
-                            try? await AdminRepository.shared.recalculateVenueRating(venueId: venue.id)
+                            try? await AdminRepository.shared.recalculateVenueRating(venueId: currentVenue.id)
                         }
                     }
                 }
@@ -424,20 +487,50 @@ struct AdminVenueDetailView: View {
 
     private func togglePublished() async {
         do {
-            try await AdminRepository.shared.updateVenue(
-                id: venue.id,
-                name: venue.name,
-                description: venue.description,
-                address: venue.address,
-                latitude: venue.latitude,
-                longitude: venue.longitude,
-                authorRating: venue.authorRating,
-                cleanlinessRating: venue.cleanlinessRating,
+            let updated = try await AdminRepository.shared.updateVenue(
+                id: currentVenue.id,
+                cityId: currentVenue.cityId,
+                name: currentVenue.name,
+                description: currentVenue.description,
+                address: currentVenue.address,
+                latitude: currentVenue.latitude,
+                longitude: currentVenue.longitude,
+                authorRating: currentVenue.authorRating,
+                cleanlinessRating: currentVenue.cleanlinessRating,
                 isPublished: isPublished
             )
+            currentVenue = updated
         } catch {
             self.error = error.localizedDescription
-            isPublished.toggle() // revert on failure
+            isPublished.toggle()
+        }
+    }
+
+    private func uploadLogo(item: PhotosPickerItem) async {
+        guard let data = try? await item.loadTransferable(type: Data.self),
+              let img = UIImage(data: data) else { return }
+        isUploading = true
+        do {
+            if let existing = currentLogo {
+                try? await ImageService.shared.delete(media: existing)
+                venueMedia.removeFirst()
+            }
+            let media = try await ImageService.shared.upload(
+                image: img, entityType: "venue", entityId: currentVenue.id, sortOrder: 0
+            )
+            venueMedia.insert(media, at: 0)
+        } catch {
+            self.error = error.localizedDescription
+        }
+        isUploading = false
+    }
+
+    private func deleteLogo(_ logo: Media) async {
+        do {
+            try await ImageService.shared.delete(media: logo)
+            venueMedia.removeFirst()
+        } catch {
+            self.error = error.localizedDescription
         }
     }
 
@@ -447,7 +540,7 @@ struct AdminVenueDetailView: View {
         isUploading = true
         do {
             let media = try await ImageService.shared.upload(
-                image: img, entityType: "venue", entityId: venue.id,
+                image: img, entityType: "venue", entityId: currentVenue.id,
                 sortOrder: venueMedia.count
             )
             venueMedia.append(media)
@@ -462,11 +555,10 @@ struct AdminVenueDetailView: View {
               let img = UIImage(data: data) else { return }
         isUploading = true
         do {
-            // Replace existing menu photo if present
             for old in menuMedia { try? await ImageService.shared.delete(media: old) }
             menuMedia.removeAll()
             let media = try await ImageService.shared.upload(
-                image: img, entityType: "menu", entityId: venue.id, sortOrder: 0
+                image: img, entityType: "menu", entityId: currentVenue.id, sortOrder: 0
             )
             menuMedia.append(media)
         } catch {
@@ -498,10 +590,11 @@ struct AdminVenueDetailView: View {
     private func load() async {
         isLoading = true
         do {
-            async let d = VenueRepository.shared.fetchDishes(venueId: venue.id)
-            async let vm = VenueRepository.shared.fetchMedia(entityType: "venue", entityId: venue.id)
-            async let mm = VenueRepository.shared.fetchMedia(entityType: "menu", entityId: venue.id)
-            (dishes, venueMedia, menuMedia) = try await (d, vm, mm)
+            async let d = VenueRepository.shared.fetchDishes(venueId: currentVenue.id)
+            async let vm = VenueRepository.shared.fetchMedia(entityType: "venue", entityId: currentVenue.id)
+            async let mm = VenueRepository.shared.fetchMedia(entityType: "menu", entityId: currentVenue.id)
+            async let vc = VenueRepository.shared.fetchVenueCategories(venueId: currentVenue.id)
+            (dishes, venueMedia, menuMedia, venueCategories) = try await (d, vm, mm, vc)
 
             var dm: [UUID: [Media]] = [:]
             for dish in dishes {

@@ -7,6 +7,8 @@ struct VenueFormView: View {
     var categories: [Category]
     var onSave: (Venue) -> Void
 
+    private let existingVenue: Venue?
+
     @Environment(\.dismiss) private var dismiss
 
     // Basic info
@@ -27,7 +29,7 @@ struct VenueFormView: View {
     @State private var hasCleanliness = false
     @State private var cleanlinessLevel = 3
 
-    // Photos
+    // Photos (только при создании)
     @State private var logoItem: PhotosPickerItem?
     @State private var logoPreview: UIImage?
     @State private var galleryItems: [PhotosPickerItem] = []
@@ -39,6 +41,38 @@ struct VenueFormView: View {
     @State private var isSaving = false
     @State private var uploadProgress: String?
     @State private var errorMessage: String?
+
+    // MARK: - Init (создание)
+
+    init(cities: [City], categories: [Category], onSave: @escaping (Venue) -> Void) {
+        self.cities = cities
+        self.categories = categories
+        self.onSave = onSave
+        self.existingVenue = nil
+    }
+
+    // MARK: - Init (редактирование)
+
+    init(venue: Venue, initialCategoryIds: [String], cities: [City], categories: [Category], onSave: @escaping (Venue) -> Void) {
+        self.cities = cities
+        self.categories = categories
+        self.onSave = onSave
+        self.existingVenue = venue
+
+        _name = State(initialValue: venue.name)
+        _description = State(initialValue: venue.description ?? "")
+        _isPublished = State(initialValue: venue.isPublished)
+        _selectedCityId = State(initialValue: venue.cityId)
+        _selectedCategoryIds = State(initialValue: Set(initialCategoryIds))
+        _coordinate = State(initialValue: CLLocationCoordinate2D(latitude: venue.latitude, longitude: venue.longitude))
+        _address = State(initialValue: venue.address ?? "")
+        _hasAuthorRating = State(initialValue: venue.authorRating != nil)
+        _authorRatingLevel = State(initialValue: venue.authorRating ?? 3)
+        _hasCleanliness = State(initialValue: venue.cleanlinessRating != nil)
+        _cleanlinessLevel = State(initialValue: venue.cleanlinessRating ?? 3)
+    }
+
+    private var isEditing: Bool { existingVenue != nil }
 
     private var canSave: Bool {
         !name.isEmpty && selectedCityId != nil && coordinate != nil && !isSaving
@@ -53,7 +87,9 @@ struct VenueFormView: View {
                 categoriesSection
                 authorRatingSection
                 cleanlinessSection
-                photosSection
+                if !isEditing {
+                    photosSection
+                }
                 visibilitySection
 
                 if let error = errorMessage {
@@ -62,7 +98,7 @@ struct VenueFormView: View {
                     }
                 }
             }
-            .navigationTitle("New Venue")
+            .navigationTitle(isEditing ? "Edit Venue" : "New Venue")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -284,6 +320,14 @@ struct VenueFormView: View {
     // MARK: - Save
 
     private func save() async {
+        if isEditing {
+            await update()
+        } else {
+            await create()
+        }
+    }
+
+    private func create() async {
         guard let cityId = selectedCityId, let coord = coordinate else { return }
         isSaving = true
         errorMessage = nil
@@ -323,6 +367,39 @@ struct VenueFormView: View {
             }
 
             onSave(venue)
+            dismiss()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+        uploadProgress = nil
+        isSaving = false
+    }
+
+    private func update() async {
+        guard let existing = existingVenue,
+              let cityId = selectedCityId,
+              let coord = coordinate else { return }
+        isSaving = true
+        errorMessage = nil
+        do {
+            uploadProgress = "Saving…"
+            let updated = try await AdminRepository.shared.updateVenue(
+                id: existing.id,
+                cityId: cityId,
+                name: name.trimmingCharacters(in: .whitespaces),
+                description: description,
+                address: address,
+                latitude: coord.latitude,
+                longitude: coord.longitude,
+                authorRating: hasAuthorRating ? authorRatingLevel : nil,
+                cleanlinessRating: hasCleanliness ? cleanlinessLevel : nil,
+                isPublished: isPublished,
+                categoryIds: Array(selectedCategoryIds)
+            )
+
+            try? await AdminRepository.shared.recalculateVenueRating(venueId: existing.id)
+
+            onSave(updated)
             dismiss()
         } catch {
             errorMessage = error.localizedDescription

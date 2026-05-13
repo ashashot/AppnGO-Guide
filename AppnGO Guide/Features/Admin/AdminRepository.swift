@@ -91,8 +91,10 @@ final class AdminRepository {
         return venue
     }
 
+    @discardableResult
     func updateVenue(
         id: UUID,
+        cityId: UUID,
         name: String,
         description: String?,
         address: String?,
@@ -100,9 +102,11 @@ final class AdminRepository {
         longitude: Double,
         authorRating: Int?,
         cleanlinessRating: Int?,
-        isPublished: Bool
-    ) async throws {
+        isPublished: Bool,
+        categoryIds: [String]? = nil
+    ) async throws -> Venue {
         struct Payload: Encodable {
+            let city_id: String
             let name: String
             let description: String?
             let address: String?
@@ -112,8 +116,9 @@ final class AdminRepository {
             let cleanliness_rating: Int?
             let is_published: Bool
         }
-        try await supabase.from("venues")
+        let updated: Venue = try await supabase.from("venues")
             .update(Payload(
+                city_id: cityId.uuidString,
                 name: name,
                 description: description?.nilIfEmpty,
                 address: address?.nilIfEmpty,
@@ -124,7 +129,27 @@ final class AdminRepository {
                 is_published: isPublished
             ))
             .eq("id", value: id.uuidString)
+            .select()
+            .single()
             .execute()
+            .value
+
+        if let categoryIds {
+            try await supabase.from("venue_categories")
+                .delete()
+                .eq("venue_id", value: id.uuidString)
+                .execute()
+            if !categoryIds.isEmpty {
+                struct Link: Encodable {
+                    let venue_id: String
+                    let category_id: String
+                }
+                let links = categoryIds.map { Link(venue_id: id.uuidString, category_id: $0) }
+                try await supabase.from("venue_categories").insert(links).execute()
+            }
+        }
+
+        return updated
     }
 
     func deleteVenue(id: UUID) async throws {
