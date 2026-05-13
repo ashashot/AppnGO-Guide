@@ -1,0 +1,55 @@
+import SwiftUI
+
+struct SettingsView: View {
+    @Environment(AdminSession.self) private var adminSession
+    @State private var showAdminAuth = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    // Долгое удержание логотипа ≥ 3 с активирует admin-вход
+                    HStack {
+                        Spacer()
+                        Image(systemName: "fork.knife.circle.fill")
+                            .font(.system(size: 64))
+                            .foregroundStyle(.blue)
+                            .onLongPressGesture(minimumDuration: 3) {
+                                if !adminSession.isAdmin {
+                                    showAdminAuth = true
+                                }
+                            }
+                        Spacer()
+                    }
+                    .listRowBackground(Color.clear)
+                    .padding(.vertical, 8)
+                }
+
+                if adminSession.isAdmin {
+                    Section("Admin") {
+                        Label("Admin mode active", systemImage: "checkmark.shield.fill")
+                            .foregroundStyle(.green)
+                        Button("Exit admin mode", role: .destructive) {
+                            adminSession.deactivate()
+                        }
+                    }
+                }
+
+                Section("About") {
+                    LabeledContent("Version", value: appVersion)
+                    Text("A curated guide to the best places in town")
+                        .foregroundStyle(.secondary)
+                        .font(.footnote)
+                }
+            }
+            .navigationTitle("Settings")
+            .sheet(isPresented: $showAdminAuth) {
+                AdminAuthView()
+            }
+        }
+    }
+
+    private var appVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"
+    }
+}

@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		DED0E1A32FB408730097DF53 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = DED0E1A22FB408730097DF53 /* Supabase */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		DED0E15E2FB3FBB00097DF53 /* AppnGO Guide.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "AppnGO Guide.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +27,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DED0E1A32FB408730097DF53 /* Supabase in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -33,6 +38,7 @@
 			isa = PBXGroup;
 			children = (
 				DED0E1602FB3FBB00097DF53 /* AppnGO Guide */,
+				DED0E1A12FB408730097DF53 /* Frameworks */,
 				DED0E15F2FB3FBB00097DF53 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -43,6 +49,13 @@
 				DED0E15E2FB3FBB00097DF53 /* AppnGO Guide.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		DED0E1A12FB408730097DF53 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -65,6 +78,7 @@
 			);
 			name = "AppnGO Guide";
 			packageProductDependencies = (
+				DED0E1A22FB408730097DF53 /* Supabase */,
 			);
 			productName = "AppnGO Guide";
 			productReference = DED0E15E2FB3FBB00097DF53 /* AppnGO Guide.app */;
@@ -94,6 +108,9 @@
 			);
 			mainGroup = DED0E1552FB3FBB00097DF53;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				DED0E1962FB401440097DF53 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = DED0E15F2FB3FBB00097DF53 /* Products */;
 			projectDirPath = "";
@@ -336,6 +353,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		DED0E1962FB401440097DF53 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.5.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		DED0E1A22FB408730097DF53 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DED0E1962FB401440097DF53 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = DED0E1562FB3FBB00097DF53 /* Project object */;
 }
