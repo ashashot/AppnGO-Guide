@@ -3,11 +3,10 @@ import SwiftUI
 struct AdminAuthView: View {
     @Environment(AdminSession.self) private var adminSession
     @Environment(\.dismiss) private var dismiss
-    @State private var pin = ""
-    @State private var showError = false
-
-    // TODO: перенести в Keychain
-    private let correctPin = "1234"
+    @State private var email = ""
+    @State private var password = ""
+    @State private var isLoading = false
+    @State private var errorMessage: String?
 
     var body: some View {
         NavigationStack {
@@ -19,28 +18,37 @@ struct AdminAuthView: View {
                 Text("Admin Mode")
                     .font(.title2.bold())
 
-                SecureField("PIN code", text: $pin)
-                    .keyboardType(.numberPad)
-                    .textFieldStyle(.roundedBorder)
-                    .frame(maxWidth: 200)
+                VStack(spacing: 12) {
+                    TextField("Email", text: $email)
+                        .textFieldStyle(.roundedBorder)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .keyboardType(.emailAddress)
 
-                if showError {
-                    Text("Incorrect PIN")
+                    SecureField("Password", text: $password)
+                        .textFieldStyle(.roundedBorder)
+                }
+                .frame(maxWidth: 280)
+
+                if let error = errorMessage {
+                    Text(error)
                         .font(.caption)
                         .foregroundStyle(.red)
+                        .multilineTextAlignment(.center)
                 }
 
-                Button("Sign In") {
-                    if pin == correctPin {
-                        adminSession.activate()
-                        dismiss()
+                Button {
+                    Task { await signIn() }
+                } label: {
+                    if isLoading {
+                        ProgressView()
+                            .frame(width: 80)
                     } else {
-                        showError = true
-                        pin = ""
+                        Text("Sign In")
                     }
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(pin.count < 4)
+                .disabled(email.isEmpty || password.isEmpty || isLoading)
             }
             .padding(32)
             .navigationTitle("Sign In")
@@ -50,7 +58,19 @@ struct AdminAuthView: View {
                     Button("Cancel") { dismiss() }
                 }
             }
-            .onChange(of: pin) { showError = false }
+            .onChange(of: email) { errorMessage = nil }
+            .onChange(of: password) { errorMessage = nil }
+        }
+    }
+
+    private func signIn() async {
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            try await adminSession.login(email: email, password: password)
+            dismiss()
+        } catch {
+            errorMessage = error.localizedDescription
         }
     }
 }
