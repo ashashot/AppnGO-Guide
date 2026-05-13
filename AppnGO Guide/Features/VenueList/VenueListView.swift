@@ -38,6 +38,7 @@ private struct VenueRowView: View {
         HStack(spacing: 12) {
             Group {
                 if let url = coverURL {
+                    
                     AsyncImage(url: url) { image in
                         image
                             .resizable()
@@ -77,4 +78,10 @@ private struct VenueRowView: View {
         }
         .padding(.vertical, 4)
     }
+}
+
+
+#Preview {
+    VenueListView()
+        .environment(AdminSession())
 }
