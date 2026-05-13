@@ -8,7 +8,7 @@ struct SettingsView: View {
         NavigationStack {
             List {
                 Section {
-                    // Долгое удержание логотипа ≥ 3 с активирует admin-вход
+                    // Long press on logo ≥ 3 s activates admin login
                     HStack {
                         Spacer()
                         Image(systemName: "fork.knife.circle.fill")

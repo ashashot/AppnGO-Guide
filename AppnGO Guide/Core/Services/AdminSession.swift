@@ -58,6 +58,6 @@ enum AdminAuthError: LocalizedError {
     case notAdmin
 
     var errorDescription: String? {
-        "Нет прав администратора"
+        "No admin privileges"
     }
 }

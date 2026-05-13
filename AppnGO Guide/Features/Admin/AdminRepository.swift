@@ -211,8 +211,8 @@ final class AdminRepository {
 
     // MARK: - Rating
 
-    // Вызывает Postgres-функцию, которая пересчитывает computed_rating по формуле:
-    // bayesian(блюда) × 0.5 + author_rating × 0.3 + cleanliness_rating × 0.2
+    // Calls a Postgres function that recalculates computed_rating:
+    // bayesian(dishes) × 0.5 + author_rating × 0.3 + cleanliness_rating × 0.2
     func recalculateVenueRating(venueId: UUID) async throws {
         struct Params: Encodable { let p_venue_id: String }
         try await supabase

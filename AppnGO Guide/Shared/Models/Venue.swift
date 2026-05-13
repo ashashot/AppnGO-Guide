@@ -27,12 +27,12 @@ struct Venue: Codable, Identifiable {
         case updatedAt = "updated_at"
     }
 
-    // Отображаемый рейтинг: "4.3", "5.0" и т.д.
+    // Display rating: "4.3", "5.0", etc.
     var ratingDisplay: String? {
         computedRating.map { String(format: "%.1f", $0) }
     }
 
-    // Для обратной совместимости с компонентами, ожидающими Int
+    // For backward compatibility with components expecting Int
     var ratingInt: Int? {
         computedRating.map { Int($0.rounded()) }
     }

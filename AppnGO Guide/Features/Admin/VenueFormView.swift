@@ -29,7 +29,7 @@ struct VenueFormView: View {
     @State private var hasCleanliness = false
     @State private var cleanlinessLevel = 3
 
-    // Photos (только при создании)
+    // Photos (only on creation)
     @State private var logoItem: PhotosPickerItem?
     @State private var logoPreview: UIImage?
     @State private var galleryItems: [PhotosPickerItem] = []
@@ -42,7 +42,7 @@ struct VenueFormView: View {
     @State private var uploadProgress: String?
     @State private var errorMessage: String?
 
-    // MARK: - Init (создание)
+    // MARK: - Init (create)
 
     init(cities: [City], categories: [Category], onSave: @escaping (Venue) -> Void) {
         self.cities = cities
@@ -51,7 +51,7 @@ struct VenueFormView: View {
         self.existingVenue = nil
     }
 
-    // MARK: - Init (редактирование)
+    // MARK: - Init (edit)
 
     init(venue: Venue, initialCategoryIds: [String], cities: [City], categories: [Category], onSave: @escaping (Venue) -> Void) {
         self.cities = cities
