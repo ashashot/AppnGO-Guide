@@ -3,5 +3,8 @@ import Supabase
 
 let supabase = SupabaseClient(
     supabaseURL: URL(string: AppConfig.supabaseURL)!,
-    supabaseKey: AppConfig.supabaseAnonKey
+    supabaseKey: AppConfig.supabaseAnonKey,
+    options: SupabaseClientOptions(
+        auth: .init(emitLocalSessionAsInitialSession: true)
+    )
 )

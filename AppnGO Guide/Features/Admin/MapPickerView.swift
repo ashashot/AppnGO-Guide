@@ -78,15 +78,22 @@ struct MapPickerView: View {
 
     private func reverseGeocode(_ coord: CLLocationCoordinate2D) async {
         isGeocoding = true
-        let geocoder = CLGeocoder()
+        defer { isGeocoding = false }
         let location = CLLocation(latitude: coord.latitude, longitude: coord.longitude)
-        if let placemark = try? await geocoder.reverseGeocodeLocation(location).first {
-            var parts: [String] = []
-            if let number = placemark.subThoroughfare { parts.append(number) }
-            if let street = placemark.thoroughfare { parts.append(street) }
-            if let city = placemark.locality { parts.append(city) }
-            address = parts.joined(separator: ", ")
+        var parts: [String] = []
+        if #available(iOS 26.0, *) {
+            if let request = MKReverseGeocodingRequest(location: location),
+               let item = try? await request.mapItems.first {
+                if let street = item.address?.shortAddress { parts.append(street) }
+                if let city = item.addressRepresentations?.cityName { parts.append(city) }
+            }
+        } else {
+            if let placemark = try? await CLGeocoder().reverseGeocodeLocation(location).first {
+                if let number = placemark.subThoroughfare { parts.append(number) }
+                if let street = placemark.thoroughfare { parts.append(street) }
+                if let city = placemark.locality { parts.append(city) }
+            }
         }
-        isGeocoding = false
+        address = parts.joined(separator: ", ")
     }
 }
