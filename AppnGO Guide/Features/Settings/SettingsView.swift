@@ -29,6 +29,9 @@ struct SettingsView: View {
                     Section("Admin") {
                         Label("Admin mode active", systemImage: "checkmark.shield.fill")
                             .foregroundStyle(.green)
+                        NavigationLink(destination: AdminDashboardView()) {
+                            Label("Manage content", systemImage: "square.and.pencil")
+                        }
                         Button("Exit admin mode", role: .destructive) {
                             adminSession.deactivate()
                         }

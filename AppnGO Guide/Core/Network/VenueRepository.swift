@@ -29,7 +29,7 @@ final class VenueRepository {
         try await supabase.from("dishes")
             .select()
             .eq("venue_id", value: venueId.uuidString)
-            .order("sort_order")
+            .order("created_at")
             .execute()
             .value
     }

@@ -3,10 +3,16 @@ import SwiftUI
 struct VenueDetailView: View {
     let venue: Venue
     @State private var viewModel: VenueDetailViewModel
+    @State private var photoViewerIndex: Int?
 
     init(venue: Venue) {
         self.venue = venue
         _viewModel = State(initialValue: VenueDetailViewModel(venue: venue))
+    }
+
+    private struct ViewerState: Identifiable {
+        let index: Int
+        var id: Int { index }
     }
 
     var body: some View {
@@ -31,6 +37,15 @@ struct VenueDetailView: View {
         .navigationTitle(venue.name)
         .navigationBarTitleDisplayMode(.inline)
         .task { await viewModel.load() }
+        .fullScreenCover(item: Binding(
+            get: { photoViewerIndex.map { ViewerState(index: $0) } },
+            set: { photoViewerIndex = $0?.index }
+        )) { state in
+            PhotoViewerHost(
+                urls: viewModel.photos.compactMap(\.originalURL),
+                initialIndex: state.index
+            )
+        }
     }
 
     @ViewBuilder
@@ -46,17 +61,25 @@ struct VenueDetailView: View {
                 }
         } else {
             TabView {
-                ForEach(viewModel.photos) { photo in
-                    AsyncImage(url: photo.thumbURL) { image in
-                        image.resizable().scaledToFill()
-                    } placeholder: {
-                        Rectangle().fill(.gray.opacity(0.12))
+                ForEach(Array(viewModel.photos.enumerated()), id: \.element.id) { index, photo in
+                    Button {
+                        photoViewerIndex = index
+                    } label: {
+                        AsyncImage(url: photo.thumbURL) { image in
+                            image
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        } placeholder: {
+                            Rectangle().fill(.gray.opacity(0.12))
+                        }
                     }
-                    .clipped()
+                    .buttonStyle(.plain)
                 }
             }
-            .tabViewStyle(.page)
-            .frame(height: 280)
+            .tabViewStyle(.page(indexDisplayMode: .automatic))
+            .frame(height: 300)
+            .background(Color.gray.opacity(0.05))
         }
     }
 
