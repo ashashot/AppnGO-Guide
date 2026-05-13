@@ -8,9 +8,11 @@ final class MapViewModel {
     var coverURLs: [UUID: URL] = [:]
     var isLoading = false
 
+    let locationService = LocationService()
     private let repository = VenueRepository.shared
 
     func load(showAll: Bool = false) async {
+        locationService.requestPermissionAndStart()
         isLoading = true
         do {
             venues = try await repository.fetchVenues(published: !showAll)

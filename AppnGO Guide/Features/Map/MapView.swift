@@ -5,10 +5,15 @@ struct MapView: View {
     @Environment(AdminSession.self) private var adminSession
     @State private var viewModel = MapViewModel()
     @State private var selectedVenue: Venue?
-    @State private var position: MapCameraPosition = .automatic
+    @State private var position: MapCameraPosition = .userLocation(
+        fallback: .automatic
+    )
+    @State private var centeredOnUserOnce = false
+    @Namespace private var mapScope
 
     var body: some View {
-        Map(position: $position) {
+        Map(position: $position, scope: mapScope) {
+            UserAnnotation()
             ForEach(viewModel.venues) { venue in
                 Annotation(venue.name, coordinate: venue.coordinate) {
                     VenueMapPin(rating: venue.ratingInt, coverURL: viewModel.coverURLs[venue.id])
@@ -16,7 +21,18 @@ struct MapView: View {
                 }
             }
         }
+        .mapControls {
+            MapScaleView()
+        }
         .ignoresSafeArea(edges: .top)
+        .overlay(alignment: .bottomTrailing) {
+            VStack(spacing: 12) {
+                MapCompass(scope: mapScope)
+                MapUserLocationButton(scope: mapScope)
+            }
+            .padding(.trailing, 12)
+            .padding(.bottom, 16)
+        }
         .sheet(item: $selectedVenue) { venue in
             NavigationStack {
                 VenueDetailView(venue: venue)
@@ -27,6 +43,19 @@ struct MapView: View {
                     }
             }
             .presentationDetents([.medium, .large])
+        }
+        .onChange(of: viewModel.locationService.userLocation) { _, location in
+            guard !centeredOnUserOnce, let coord = location?.coordinate else { return }
+            centeredOnUserOnce = true
+            withAnimation {
+                position = .region(
+                    MKCoordinateRegion(
+                        center: coord,
+                        latitudinalMeters: 2000,
+                        longitudinalMeters: 2000
+                    )
+                )
+            }
         }
         .task { await viewModel.load(showAll: adminSession.isAdmin) }
     }
