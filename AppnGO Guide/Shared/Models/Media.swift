@@ -22,6 +22,10 @@ struct Media: Codable, Identifiable {
         URL(string: "https://ddgjptloolrnxbaichjh.supabase.co/storage/v1/render/image/public/\(storagePath)?width=400&quality=80")
     }
 
+    var tinyThumbURL: URL? {
+        URL(string: "https://ddgjptloolrnxbaichjh.supabase.co/storage/v1/render/image/public/\(storagePath)?width=120&quality=75")
+    }
+
     var originalURL: URL? {
         URL(string: "https://ddgjptloolrnxbaichjh.supabase.co/storage/v1/object/public/\(storagePath)")
     }

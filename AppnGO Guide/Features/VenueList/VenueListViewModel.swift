@@ -5,6 +5,7 @@ import Supabase
 @Observable
 final class VenueListViewModel {
     var venues: [Venue] = []
+    var coverURLs: [UUID: URL] = [:]
     var isLoading = false
     var error: String?
     var selectedCityId: UUID?
@@ -19,6 +20,8 @@ final class VenueListViewModel {
                 cityId: selectedCityId,
                 published: !showAll
             )
+            let covers = try await repository.fetchCoverMedia(venueIds: venues.map(\.id))
+            coverURLs = covers.compactMapValues { $0.tinyThumbURL }
         } catch {
             self.error = error.localizedDescription
             print("VenueListViewModel error:", error)

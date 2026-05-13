@@ -11,7 +11,7 @@ struct MapView: View {
         Map(position: $position) {
             ForEach(viewModel.venues) { venue in
                 Annotation(venue.name, coordinate: venue.coordinate) {
-                    VenueMapPin(rating: venue.ratingInt)
+                    VenueMapPin(rating: venue.ratingInt, coverURL: viewModel.coverURLs[venue.id])
                         .onTapGesture { selectedVenue = venue }
                 }
             }
@@ -34,23 +34,47 @@ struct MapView: View {
 
 private struct VenueMapPin: View {
     let rating: Int?
+    let coverURL: URL?
 
     var body: some View {
         ZStack {
             Circle()
-                .fill(.blue)
-                .frame(width: 38, height: 38)
-                .shadow(radius: 3)
-            if let r = rating {
-                Text("\(r)")
-                    .font(.caption.bold())
-                    .foregroundStyle(.white)
+                .fill(.white)
+                .frame(width: 46, height: 46)
+                .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
+
+            if let url = coverURL {
+                AsyncImage(url: url) { image in
+                    image
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 42, height: 42)
+                        .clipShape(Circle())
+                } placeholder: {
+                    pinContent
+                }
             } else {
-                Image(systemName: "fork.knife")
-                    .font(.caption.bold())
-                    .foregroundStyle(.white)
+                pinContent
             }
         }
+    }
+
+    @ViewBuilder
+    private var pinContent: some View {
+        Circle()
+            .fill(.blue)
+            .frame(width: 42, height: 42)
+            .overlay {
+                if let r = rating {
+                    Text("\(r)")
+                        .font(.caption.bold())
+                        .foregroundStyle(.white)
+                } else {
+                    Image(systemName: "fork.knife")
+                        .font(.caption.bold())
+                        .foregroundStyle(.white)
+                }
+            }
     }
 }
 

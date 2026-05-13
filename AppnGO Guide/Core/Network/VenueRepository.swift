@@ -44,6 +44,24 @@ final class VenueRepository {
             .value
     }
 
+    func fetchCoverMedia(venueIds: [UUID]) async throws -> [UUID: Media] {
+        guard !venueIds.isEmpty else { return [:] }
+        let ids = venueIds.map { $0.uuidString }
+        let items: [Media] = try await supabase
+            .from("media")
+            .select()
+            .eq("entity_type", value: "venue")
+            .in("entity_id", values: ids)
+            .order("sort_order")
+            .execute()
+            .value
+        var result: [UUID: Media] = [:]
+        for item in items where result[item.entityId] == nil {
+            result[item.entityId] = item
+        }
+        return result
+    }
+
     func fetchCities() async throws -> [City] {
         try await supabase.from("cities")
             .select()
