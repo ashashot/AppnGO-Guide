@@ -174,6 +174,7 @@ struct AdminVenueDetailView: View {
     @State private var isUploading = false
     @State private var showAddDish = false
     @State private var showEditVenue = false
+    @State private var editingDish: Dish?
     @State private var logoPickerItem: PhotosPickerItem?
     @State private var galleryPickerItem: PhotosPickerItem?
     @State private var menuPickerItem: PhotosPickerItem?
@@ -218,6 +219,13 @@ struct AdminVenueDetailView: View {
         .sheet(isPresented: $showAddDish) {
             DishFormView(venueId: currentVenue.id) { dish in
                 dishes.append(dish)
+            }
+        }
+        .sheet(item: $editingDish) { dish in
+            DishFormView(existingDish: dish) { updated in
+                if let idx = dishes.firstIndex(where: { $0.id == updated.id }) {
+                    dishes[idx] = updated
+                }
             }
         }
         .sheet(isPresented: $showEditVenue) {
@@ -407,6 +415,13 @@ struct AdminVenueDetailView: View {
                                 Label(label, systemImage: "star.fill")
                                     .font(.caption).foregroundStyle(.yellow)
                             }
+                            Button {
+                                editingDish = dish
+                            } label: {
+                                Image(systemName: "pencil")
+                                    .foregroundStyle(.blue)
+                            }
+                            .buttonStyle(.plain)
                         }
                         if let desc = dish.description {
                             Text(desc).font(.caption).foregroundStyle(.secondary)

@@ -186,16 +186,20 @@ final class AdminRepository {
             .value
     }
 
-    func updateDish(id: UUID, name: String, description: String?, authorRating: Int?) async throws {
+    @discardableResult
+    func updateDish(id: UUID, name: String, description: String?, authorRating: Int?) async throws -> Dish {
         struct Payload: Encodable {
             let name: String
             let description: String?
             let author_rating: Int?
         }
-        try await supabase.from("dishes")
+        return try await supabase.from("dishes")
             .update(Payload(name: name, description: description?.nilIfEmpty, author_rating: authorRating))
             .eq("id", value: id.uuidString)
+            .select()
+            .single()
             .execute()
+            .value
     }
 
     func deleteDish(id: UUID) async throws {
