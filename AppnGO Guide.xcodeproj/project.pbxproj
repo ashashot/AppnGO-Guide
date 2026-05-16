@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		DED0E1A32FB408730097DF53 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = DED0E1A22FB408730097DF53 /* Supabase */; };
+		DED0E1A42FB408740097DF54 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = DED0E1A52FB408740097DF55 /* Kingfisher */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -28,6 +29,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				DED0E1A32FB408730097DF53 /* Supabase in Frameworks */,
+				DED0E1A42FB408740097DF54 /* Kingfisher in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -79,6 +81,7 @@
 			name = "AppnGO Guide";
 			packageProductDependencies = (
 				DED0E1A22FB408730097DF53 /* Supabase */,
+			DED0E1A52FB408740097DF55 /* Kingfisher */,
 			);
 			productName = "AppnGO Guide";
 			productReference = DED0E15E2FB3FBB00097DF53 /* AppnGO Guide.app */;
@@ -110,6 +113,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				DED0E1962FB401440097DF53 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+				DED0E1972FB401450097DF56 /* XCRemoteSwiftPackageReference "Kingfisher" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = DED0E15F2FB3FBB00097DF53 /* Products */;
@@ -365,6 +369,14 @@
 				minimumVersion = 2.5.1;
 			};
 		};
+		DED0E1972FB401450097DF56 /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/onevcat/Kingfisher";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 7.12.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -372,6 +384,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = DED0E1962FB401440097DF53 /* XCRemoteSwiftPackageReference "supabase-swift" */;
 			productName = Supabase;
+		};
+		DED0E1A52FB408740097DF55 /* Kingfisher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DED0E1972FB401450097DF56 /* XCRemoteSwiftPackageReference "Kingfisher" */;
+			productName = Kingfisher;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

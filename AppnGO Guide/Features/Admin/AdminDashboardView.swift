@@ -1,5 +1,6 @@
 import SwiftUI
 import PhotosUI
+import Kingfisher
 
 @Observable
 final class AdminDashboardViewModel {
@@ -308,15 +309,17 @@ struct AdminVenueDetailView: View {
                     Button {
                         photoViewerIndex = 0
                     } label: {
-                        AsyncImage(url: logo.thumbURL) { img in
-                            img.resizable().scaledToFit()
+                        KFImage.url(logo.thumbURL)
+                                .placeholder {
+                                  Color.gray.opacity(0.15)
+                                         .frame(height: 200)
+                                         .clipShape(RoundedRectangle(cornerRadius: 10))
+                                }
+                                .resizable()
+                                .scaledToFit()
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 200)
                                 .clipShape(RoundedRectangle(cornerRadius: 10))
-                        } placeholder: {
-                            Color.gray.opacity(0.15).frame(height: 200)
-                                .clipShape(RoundedRectangle(cornerRadius: 10))
-                        }
                     }
                     .buttonStyle(.plain)
                     Button(role: .destructive) {
@@ -375,15 +378,17 @@ struct AdminVenueDetailView: View {
                                 menuViewerURL = url
                             }
                         } label: {
-                            AsyncImage(url: media.thumbURL) { img in
-                                img.resizable().scaledToFit()
-                                    .frame(maxWidth: .infinity)
-                                    .frame(height: 200)
-                                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                            } placeholder: {
-                                Color.gray.opacity(0.15).frame(height: 200)
-                                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                            }
+                            KFImage.url(media.thumbURL)
+                                .placeholder {
+                                  Color.gray.opacity(0.15)
+                                         .frame(height: 200)
+                                         .clipShape(RoundedRectangle(cornerRadius: 10))
+                                }
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 200)
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
                         }
                         .buttonStyle(.plain)
                         Button(role: .destructive) {
@@ -430,11 +435,12 @@ struct AdminVenueDetailView: View {
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 6) {
                                     ForEach(photos) { media in
-                                        AsyncImage(url: media.tinyThumbURL) { img in
-                                            img.resizable().scaledToFill()
-                                        } placeholder: {
+                                        KFImage.url(media.tinyThumbURL)
+                                            .placeholder {
                                             Color.gray.opacity(0.15)
-                                        }
+                                            }
+                                            .resizable()
+                                            .scaledToFill()
                                         .frame(width: 56, height: 56)
                                         .clipShape(RoundedRectangle(cornerRadius: 8))
                                     }
@@ -477,11 +483,12 @@ struct AdminVenueDetailView: View {
     private func photoThumbnail(media: Media, onTap: @escaping () -> Void, onDelete: @escaping () -> Void) -> some View {
         ZStack(alignment: .topTrailing) {
             Button(action: onTap) {
-                AsyncImage(url: media.thumbURL) { img in
-                    img.resizable().scaledToFit()
-                } placeholder: {
+                KFImage.url(media.thumbURL)
+                    .placeholder {
                     Color.gray.opacity(0.15)
-                }
+                    }
+                    .resizable()
+                    .scaledToFit()
                 .frame(width: 130, height: 130)
                 .background(Color.gray.opacity(0.06))
                 .clipShape(RoundedRectangle(cornerRadius: 10))

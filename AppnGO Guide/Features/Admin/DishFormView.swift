@@ -1,5 +1,6 @@
 import SwiftUI
 import PhotosUI
+import Kingfisher
 
 struct DishFormView: View {
     let venueId: UUID
@@ -71,11 +72,12 @@ struct DishFormView: View {
                             HStack(spacing: 8) {
                                 ForEach(existingPhotos) { media in
                                     ZStack(alignment: .topTrailing) {
-                                        AsyncImage(url: media.tinyThumbURL) { img in
-                                            img.resizable().scaledToFill()
-                                        } placeholder: {
+                                        KFImage.url(media.tinyThumbURL)
+                                            .placeholder {
                                             Color.gray.opacity(0.15)
-                                        }
+                                            }
+                                            .resizable()
+                                            .scaledToFill()
                                         .frame(width: 72, height: 72)
                                         .clipShape(RoundedRectangle(cornerRadius: 8))
 

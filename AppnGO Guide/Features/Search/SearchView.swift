@@ -1,4 +1,5 @@
 import SwiftUI
+import Kingfisher
 
 struct SearchView: View {
     @Environment(AdminSession.self) private var adminSession
@@ -52,11 +53,10 @@ private struct SearchResultRowView: View {
         HStack(spacing: 12) {
             Group {
                 if let url = coverURL {
-                    AsyncImage(url: url) { image in
-                        image.resizable().scaledToFill()
-                    } placeholder: {
+                    KFImage.url(url)
+                        .placeholder {
                         Color.gray.opacity(0.12)
-                    }
+                        }
                 } else {
                     ZStack {
                         Color.blue.opacity(0.1)
