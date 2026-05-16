@@ -28,6 +28,7 @@ final class AdminDashboardViewModel {
         do {
             try await AdminRepository.shared.deleteVenue(id: venue.id)
             venues.removeAll { $0.id == venue.id }
+            VenueStore.shared.markStale()
         } catch {
             self.error = error.localizedDescription
         }
@@ -67,6 +68,7 @@ struct AdminDashboardView: View {
                 categories: viewModel.categories
             ) { venue in
                 viewModel.venues.insert(venue, at: 0)
+                VenueStore.shared.markStale()
             }
         }
     }
@@ -238,6 +240,7 @@ struct AdminVenueDetailView: View {
             ) { updated in
                 currentVenue = updated
                 isPublished = updated.isPublished
+                VenueStore.shared.markStale()
             }
         }
         .onChange(of: logoPickerItem) {
@@ -523,6 +526,7 @@ struct AdminVenueDetailView: View {
                 isPublished: isPublished
             )
             currentVenue = updated
+            VenueStore.shared.markStale()
         } catch {
             self.error = error.localizedDescription
             isPublished.toggle()
@@ -542,6 +546,7 @@ struct AdminVenueDetailView: View {
                 image: img, entityType: "venue", entityId: currentVenue.id, sortOrder: 0
             )
             venueMedia.insert(media, at: 0)
+            VenueStore.shared.markStale()
         } catch {
             self.error = error.localizedDescription
         }
@@ -552,6 +557,7 @@ struct AdminVenueDetailView: View {
         do {
             try await ImageService.shared.delete(media: logo)
             venueMedia.removeFirst()
+            VenueStore.shared.markStale()
         } catch {
             self.error = error.localizedDescription
         }

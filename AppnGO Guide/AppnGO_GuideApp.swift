@@ -13,15 +13,20 @@ struct AppnGO_GuideApp: App {
     @State private var adminSession = AdminSession()
     @Environment(\.scenePhase) private var scenePhase
 
-    var sharedModelContainer: ModelContainer = {
+    let sharedModelContainer: ModelContainer
+
+    init() {
         let schema = Schema([VenueCache.self])
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
         do {
-            return try ModelContainer(for: schema, configurations: [config])
+            sharedModelContainer = try ModelContainer(for: schema, configurations: [config])
         } catch {
             fatalError("Could not create ModelContainer: \(error)")
         }
-    }()
+        MainActor.assumeIsolated {
+            VenueStore.shared.attach(sharedModelContainer.mainContext)
+        }
+    }
 
     var body: some Scene {
         WindowGroup {

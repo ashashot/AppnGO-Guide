@@ -2,33 +2,39 @@ import SwiftUI
 import Kingfisher
 
 struct VenueListView: View {
-     @Environment(AdminSession.self) private var adminSession
-     @State private var viewModel = VenueListViewModel()
+    @Environment(AdminSession.self) private var adminSession
+    @State private var store = VenueStore.shared
+    @State private var selectedCityId: UUID?
+
+    private var displayedVenues: [Venue] {
+        guard let cityId = selectedCityId else { return store.venues }
+        return store.venues.filter { $0.cityId == cityId }
+    }
 
     var body: some View {
         NavigationStack {
             Group {
-                if viewModel.isLoading {
+                if store.isLoading && store.venues.isEmpty {
                     ProgressView()
-                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                 } else if let error = viewModel.error {
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if let error = store.lastError, store.venues.isEmpty {
                     ContentUnavailableView(error, systemImage: "exclamationmark.triangle")
-                 } else if viewModel.venues.isEmpty {
+                } else if displayedVenues.isEmpty {
                     ContentUnavailableView("No places yet", systemImage: "fork.knife")
-                 } else {
-                    List(viewModel.venues) { venue in
+                } else {
+                    List(displayedVenues) { venue in
                         NavigationLink(destination: VenueDetailView(venue: venue)) {
-                            VenueRowView(venue: venue, coverURL: viewModel.coverURLs[venue.id])
-                         }
-                     }
-                     .listStyle(.plain)
-                 }
-             }
-             .navigationTitle("Places")
-             .task { await viewModel.load(showAll: adminSession.isAdmin) }
-             .refreshable { await viewModel.load(showAll: adminSession.isAdmin) }
-         }
-     }
+                            VenueRowView(venue: venue, coverURL: store.coverURLs[venue.id])
+                        }
+                    }
+                    .listStyle(.plain)
+                }
+            }
+            .navigationTitle("Places")
+            .task(id: adminSession.isAdmin) { await store.refresh(showAll: adminSession.isAdmin) }
+            .refreshable { await store.refresh(showAll: adminSession.isAdmin, force: true) }
+        }
+    }
 }
 
 private struct VenueRowView: View {
@@ -40,45 +46,45 @@ private struct VenueRowView: View {
             Group {
                 if let url = coverURL {
                     KFImage.url(url)
-                         .placeholder {
+                        .placeholder {
                             Color.gray.opacity(0.12)
-                         }
-                 } else {
+                        }
+                } else {
                     ZStack {
                         Color.blue.opacity(0.1)
                         Image(systemName: "fork.knife")
-                             .foregroundStyle(.blue)
-                     }
-                 }
-             }
-             .frame(width: 60, height: 60)
-             .clipShape(RoundedRectangle(cornerRadius: 10))
+                            .foregroundStyle(.blue)
+                    }
+                }
+            }
+            .frame(width: 60, height: 60)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(venue.name)
-                     .font(.headline)
+                    .font(.headline)
                 if let address = venue.address {
                     Text(address)
-                         .font(.subheadline)
-                         .foregroundStyle(.secondary)
-                 }
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
                 if let display = venue.ratingDisplay {
                     HStack(spacing: 3) {
                         Image(systemName: "star.fill")
-                             .foregroundStyle(.yellow)
+                            .foregroundStyle(.yellow)
                         Text(display)
-                     }
-                     .font(.caption)
-                     .foregroundStyle(.secondary)
-                 }
-             }
-         }
-         .padding(.vertical, 4)
-     }
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
 }
 
 
 #Preview {
     VenueListView()
-         .environment(AdminSession())
+        .environment(AdminSession())
 }

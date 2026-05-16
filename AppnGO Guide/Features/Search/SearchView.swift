@@ -3,32 +3,39 @@ import Kingfisher
 
 struct SearchView: View {
     @Environment(AdminSession.self) private var adminSession
-    @State private var viewModel = SearchViewModel()
+    @State private var store = VenueStore.shared
+    @State private var searchText: String = ""
+
+    private var results: [Venue] {
+        let trimmed = searchText.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return [] }
+        return store.venues.filter { $0.name.localizedCaseInsensitiveContains(trimmed) }
+    }
 
     var body: some View {
         NavigationStack {
             Group {
-                if viewModel.searchText.trimmingCharacters(in: .whitespaces).isEmpty {
+                if searchText.trimmingCharacters(in: .whitespaces).isEmpty {
                     ContentUnavailableView(
                         "Find a place",
                         systemImage: "magnifyingglass",
                         description: Text("Type a name to search")
                     )
-                } else if viewModel.results.isEmpty {
-                    ContentUnavailableView.search(text: viewModel.searchText)
+                } else if results.isEmpty {
+                    ContentUnavailableView.search(text: searchText)
                 } else {
                     List {
                         Section {
-                            ForEach(viewModel.results) { venue in
+                            ForEach(results) { venue in
                                 NavigationLink(destination: VenueDetailView(venue: venue)) {
                                     SearchResultRowView(
                                         venue: venue,
-                                        coverURL: viewModel.coverURLs[venue.id]
+                                        coverURL: store.coverURLs[venue.id]
                                     )
                                 }
                             }
                         } header: {
-                            Text("\(viewModel.results.count) places found")
+                            Text("\(results.count) places found")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                                 .textCase(nil)
@@ -39,8 +46,8 @@ struct SearchView: View {
             }
             .navigationTitle("Search")
             .navigationBarTitleDisplayMode(.large)
-            .searchable(text: $viewModel.searchText, prompt: "Search places")
-            .task { await viewModel.load(showAll: adminSession.isAdmin) }
+            .searchable(text: $searchText, prompt: "Search places")
+            .task(id: adminSession.isAdmin) { await store.refresh(showAll: adminSession.isAdmin) }
         }
     }
 }

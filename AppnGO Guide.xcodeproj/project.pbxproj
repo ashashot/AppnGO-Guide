@@ -81,7 +81,7 @@
 			name = "AppnGO Guide";
 			packageProductDependencies = (
 				DED0E1A22FB408730097DF53 /* Supabase */,
-			DED0E1A52FB408740097DF55 /* Kingfisher */,
+				DED0E1A52FB408740097DF55 /* Kingfisher */,
 			);
 			productName = "AppnGO Guide";
 			productReference = DED0E15E2FB3FBB00097DF53 /* AppnGO Guide.app */;
