@@ -19,4 +19,4 @@ DerivedData/
 .LSOverride
 
 # Sensitive configuration (API keys)
-AppnGO Guide/Core/Network/AppConfig.swift
+Config.xcconfig
