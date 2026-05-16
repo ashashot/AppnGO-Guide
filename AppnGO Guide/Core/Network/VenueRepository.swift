@@ -101,4 +101,38 @@ final class VenueRepository {
             .value
         return links.map(\.category_id)
     }
+
+    func searchVenues(query: String, published: Bool = true) async throws -> [Venue] {
+        guard let tsquery = Self.tsquery(from: query) else { return [] }
+        var request = supabase.from("venues")
+            .select()
+            .textSearch("search_vector", query: tsquery, config: "simple")
+        if published {
+            request = request.eq("is_published", value: true)
+        }
+        return try await request.order("name").execute().value
+    }
+
+    func searchDishes(query: String) async throws -> [Dish] {
+        guard let tsquery = Self.tsquery(from: query) else { return [] }
+        return try await supabase.from("dishes")
+            .select()
+            .textSearch("search_vector", query: tsquery, config: "simple")
+            .order("name")
+            .execute()
+            .value
+    }
+
+    // Build a prefix-match tsquery: "fre b" → "fre:* & b:*"
+    // Splitting on non-alphanumeric strips tsquery operators so user input is safe.
+    private static func tsquery(from input: String) -> String? {
+        let trimmed = input.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return nil }
+        let tokens = trimmed
+            .split(whereSeparator: { !$0.isLetter && !$0.isNumber })
+            .filter { !$0.isEmpty }
+            .map { "\($0):*" }
+        guard !tokens.isEmpty else { return nil }
+        return tokens.joined(separator: " & ")
+    }
 }
