@@ -8,23 +8,12 @@ final class AdminSession {
     private var backgroundedAt: Date?
 
     func login(email: String, password: String) async throws {
-        let session = try await supabase.auth.signIn(email: email, password: password)
+        try await supabase.auth.signIn(email: email, password: password)
 
-        struct UserRole: Decodable { let role: String }
-
-        let isAdminUser: Bool
-        do {
-            let row: UserRole = try await supabase
-                .from("users")
-                .select("role")
-                .eq("id", value: session.user.id.uuidString)
-                .single()
-                .execute()
-                .value
-            isAdminUser = (row.role == "admin")
-        } catch {
-            isAdminUser = false
-        }
+        let isAdminUser: Bool = (try? await supabase
+            .rpc("is_admin")
+            .execute()
+            .value) ?? false
 
         guard isAdminUser else {
             try? await supabase.auth.signOut()

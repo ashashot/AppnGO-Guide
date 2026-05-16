@@ -1,6 +1,7 @@
 import SwiftUI
 import MapKit
 import PhotosUI
+import Supabase
 
 struct VenueFormView: View {
     var cities: [City]
@@ -343,7 +344,8 @@ struct VenueFormView: View {
                 authorRating: hasAuthorRating ? authorRatingLevel : nil,
                 cleanlinessRating: hasCleanliness ? cleanlinessLevel : nil,
                 isPublished: isPublished,
-                categoryIds: Array(selectedCategoryIds)
+                categoryIds: Array(selectedCategoryIds),
+                userId: supabase.auth.currentSession?.user.id.uuidString
             )
 
             try? await AdminRepository.shared.recalculateVenueRating(venueId: venue.id)
@@ -405,7 +407,8 @@ struct VenueFormView: View {
                 authorRating: hasAuthorRating ? authorRatingLevel : nil,
                 cleanlinessRating: hasCleanliness ? cleanlinessLevel : nil,
                 isPublished: isPublished,
-                categoryIds: Array(selectedCategoryIds)
+                categoryIds: Array(selectedCategoryIds),
+                userId: existing.userId?.uuidString
             )
 
             try? await AdminRepository.shared.recalculateVenueRating(venueId: existing.id)

@@ -12,6 +12,8 @@ struct Venue: Codable, Identifiable {
     let cleanlinessRating: Int?
     let computedRating: Double?
     let isPublished: Bool
+    let userId: UUID?
+    let authorDisplayName: String?
     let createdAt: Date
     let updatedAt: Date
 
@@ -23,6 +25,8 @@ struct Venue: Codable, Identifiable {
         case cleanlinessRating = "cleanliness_rating"
         case computedRating = "computed_rating"
         case isPublished = "is_published"
+        case userId = "user_id"
+        case authorDisplayName = "author_display_name"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
     }

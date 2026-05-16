@@ -523,7 +523,8 @@ struct AdminVenueDetailView: View {
                 longitude: currentVenue.longitude,
                 authorRating: currentVenue.authorRating,
                 cleanlinessRating: currentVenue.cleanlinessRating,
-                isPublished: isPublished
+                isPublished: isPublished,
+                userId: currentVenue.userId?.uuidString
             )
             currentVenue = updated
             VenueStore.shared.markStale()

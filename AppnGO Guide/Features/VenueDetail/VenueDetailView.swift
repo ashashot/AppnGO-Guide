@@ -42,6 +42,13 @@ struct VenueDetailView: View {
                      }
                     Divider()
                     mapSection
+                    if let displayName = viewModel.authorDisplayName, !displayName.isEmpty {
+                        Text("Reviewed by \(displayName)")
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                            .frame(maxWidth: .infinity, alignment: .center)
+                            .padding(.top, 4)
+                    }
                  }
                  .padding()
              }
@@ -107,7 +114,7 @@ struct VenueDetailView: View {
                          .font(.subheadline)
                          .foregroundStyle(.secondary)
                  }
-             }
+              }
             Spacer()
             if let display = venue.ratingDisplay {
                 RatingBadge(display: display)

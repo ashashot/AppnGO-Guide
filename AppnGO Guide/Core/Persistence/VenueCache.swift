@@ -3,7 +3,7 @@ import SwiftData
 
 @Model
 final class VenueCache {
-    @Attribute(.unique) var id: UUID = UUID()
+     @Attribute(.unique) var id: UUID = UUID()
     var cityId: UUID = UUID()
     var name: String = ""
     var venueDescription: String?
@@ -18,6 +18,8 @@ final class VenueCache {
     var updatedAt: Date = Date.distantPast
     var coverStoragePath: String?
     var cachedAt: Date = Date.distantPast
+    var userId: UUID?
+    var authorDisplayName: String?
 
     init(from venue: Venue, coverStoragePath: String? = nil) {
         self.id = venue.id
@@ -31,6 +33,8 @@ final class VenueCache {
         self.cleanlinessRating = venue.cleanlinessRating
         self.computedRating = venue.computedRating
         self.isPublished = venue.isPublished
+        self.userId = venue.userId
+        self.authorDisplayName = venue.authorDisplayName
         self.createdAt = venue.createdAt
         self.updatedAt = venue.updatedAt
         self.coverStoragePath = coverStoragePath
@@ -50,8 +54,10 @@ final class VenueCache {
             cleanlinessRating: cleanlinessRating,
             computedRating: computedRating,
             isPublished: isPublished,
+            userId: userId,
+            authorDisplayName: authorDisplayName,
             createdAt: createdAt,
             updatedAt: updatedAt
-        )
+         )
     }
 }

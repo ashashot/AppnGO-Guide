@@ -7,6 +7,7 @@ final class VenueDetailViewModel {
     var dishes: [Dish] = []
     var photos: [Media] = []
     var dishMedia: [UUID: [Media]] = [:]
+    var authorDisplayName: String?
     var isLoading = false
 
     private let venue: Venue
@@ -25,9 +26,11 @@ final class VenueDetailViewModel {
             dishes = loadedDishes
             photos = loadedPhotos
 
+            authorDisplayName = try? await repository.fetchAuthorName(venueId: venue.id)
+
             dishMedia = try await repository.fetchMediaGrouped(
                 entityType: "dish",
-                entityIds: loadedDishes.map(\.id)
+                entityIds: loadedDishes.map(\Dish.id)
             )
         } catch {
             print("VenueDetailViewModel error:", error)
