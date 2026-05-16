@@ -25,19 +25,10 @@ final class VenueDetailViewModel {
             dishes = loadedDishes
             photos = loadedPhotos
 
-            await withTaskGroup(of: (UUID, [Media]).self) { group in
-                for dish in loadedDishes {
-                    group.addTask {
-                        let media = (try? await self.repository.fetchMedia(entityType: "dish", entityId: dish.id)) ?? []
-                        return (dish.id, media)
-                    }
-                }
-                var map: [UUID: [Media]] = [:]
-                for await (id, media) in group where !media.isEmpty {
-                    map[id] = media
-                }
-                dishMedia = map
-            }
+            dishMedia = try await repository.fetchMediaGrouped(
+                entityType: "dish",
+                entityIds: loadedDishes.map(\.id)
+            )
         } catch {
             print("VenueDetailViewModel error:", error)
         }

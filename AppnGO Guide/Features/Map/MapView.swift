@@ -59,6 +59,7 @@ struct MapView: View {
              }
          }
          .task { await viewModel.load(showAll: adminSession.isAdmin) }
+         .onDisappear { viewModel.locationService.stop() }
      }
 }
 

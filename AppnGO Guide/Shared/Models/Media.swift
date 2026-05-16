@@ -19,14 +19,14 @@ struct Media: Codable, Identifiable {
 
     // Supabase Image Transformations endpoint
     var thumbURL: URL? {
-        URL(string: "https://ddgjptloolrnxbaichjh.supabase.co/storage/v1/render/image/public/\(storagePath)?width=600&height=600&quality=95")
+        AppConfig.storageRenderURL(path: storagePath, width: 600, height: 600, quality: 95)
     }
 
     var tinyThumbURL: URL? {
-        URL(string: "https://ddgjptloolrnxbaichjh.supabase.co/storage/v1/render/image/public/\(storagePath)?width=120&height=120&quality=85")
+        AppConfig.storageRenderURL(path: storagePath, width: 120, height: 120, quality: 85)
     }
 
     var originalURL: URL? {
-        URL(string: "https://ddgjptloolrnxbaichjh.supabase.co/storage/v1/object/public/\(storagePath)")
+        AppConfig.storageObjectURL(path: storagePath)
     }
 }

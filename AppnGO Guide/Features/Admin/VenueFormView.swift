@@ -356,10 +356,21 @@ struct VenueFormView: View {
             }
             if !galleryPreviews.isEmpty {
                 uploadProgress = "Uploading gallery…"
-                for img in galleryPreviews {
-                    _ = try await ImageService.shared.upload(image: img, entityType: "venue", entityId: venue.id, sortOrder: sortOrder)
-                    sortOrder += 1
+                let baseOrder = sortOrder
+                try await withThrowingTaskGroup(of: Void.self) { group in
+                    for (offset, img) in galleryPreviews.enumerated() {
+                        group.addTask {
+                            _ = try await ImageService.shared.upload(
+                                image: img,
+                                entityType: "venue",
+                                entityId: venue.id,
+                                sortOrder: baseOrder + offset
+                            )
+                        }
+                    }
+                    try await group.waitForAll()
                 }
+                sortOrder = baseOrder + galleryPreviews.count
             }
             if let img = menuPreview {
                 uploadProgress = "Uploading menu…"

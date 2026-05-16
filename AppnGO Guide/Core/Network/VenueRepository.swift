@@ -62,6 +62,20 @@ final class VenueRepository {
         return result
     }
 
+    func fetchMediaGrouped(entityType: String, entityIds: [UUID]) async throws -> [UUID: [Media]] {
+        guard !entityIds.isEmpty else { return [:] }
+        let ids = entityIds.map { $0.uuidString }
+        let items: [Media] = try await supabase
+            .from("media")
+            .select()
+            .eq("entity_type", value: entityType)
+            .in("entity_id", values: ids)
+            .order("sort_order")
+            .execute()
+            .value
+        return Dictionary(grouping: items, by: \.entityId)
+    }
+
     func fetchCities() async throws -> [City] {
         try await supabase.from("cities")
             .select()

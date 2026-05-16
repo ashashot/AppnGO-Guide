@@ -452,11 +452,12 @@ struct AdminVenueDetailView: View {
                 }
                 .onDelete { indexSet in
                     Task {
-                        for i in indexSet {
-                            try? await AdminRepository.shared.deleteDish(id: dishes[i].id)
-                            dishes.remove(at: i)
-                            try? await AdminRepository.shared.recalculateVenueRating(venueId: currentVenue.id)
+                        let idsToDelete = indexSet.map { dishes[$0].id }
+                        for id in idsToDelete {
+                            try? await AdminRepository.shared.deleteDish(id: id)
                         }
+                        dishes.removeAll { idsToDelete.contains($0.id) }
+                        try? await AdminRepository.shared.recalculateVenueRating(venueId: currentVenue.id)
                     }
                 }
                 Button { showAddDish = true } label: {
@@ -618,11 +619,10 @@ struct AdminVenueDetailView: View {
             async let vc = VenueRepository.shared.fetchVenueCategories(venueId: currentVenue.id)
             (dishes, venueMedia, menuMedia, venueCategories) = try await (d, vm, mm, vc)
 
-            var dm: [UUID: [Media]] = [:]
-            for dish in dishes {
-                dm[dish.id] = try await VenueRepository.shared.fetchMedia(entityType: "dish", entityId: dish.id)
-            }
-            dishMedia = dm
+            dishMedia = try await VenueRepository.shared.fetchMediaGrouped(
+                entityType: "dish",
+                entityIds: dishes.map(\.id)
+            )
         } catch {
             self.error = error.localizedDescription
         }

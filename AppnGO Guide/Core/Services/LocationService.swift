@@ -25,6 +25,10 @@ final class LocationService: NSObject {
             break
         }
     }
+
+    func stop() {
+        manager.stopUpdatingLocation()
+    }
 }
 
 extension LocationService: CLLocationManagerDelegate {
