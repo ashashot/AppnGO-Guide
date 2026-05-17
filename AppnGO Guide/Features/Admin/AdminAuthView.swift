@@ -1,4 +1,5 @@
 import SwiftUI
+import Supabase
 
 struct AdminAuthView: View {
     @Environment(AdminSession.self) private var adminSession
@@ -60,6 +61,19 @@ struct AdminAuthView: View {
             }
             .onChange(of: email) { errorMessage = nil }
             .onChange(of: password) { errorMessage = nil }
+            .task { await tryRestoreExistingSession() }
+        }
+    }
+
+    private func tryRestoreExistingSession() async {
+        guard (try? await supabase.auth.session) != nil else { return }
+        let isAdminUser: Bool = (try? await supabase
+            .rpc("is_admin")
+            .execute()
+            .value) ?? false
+        if isAdminUser {
+            adminSession.isAdmin = true
+            dismiss()
         }
     }
 

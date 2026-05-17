@@ -15,7 +15,7 @@ struct SettingsView: View {
                             .font(.system(size: 64))
                             .foregroundStyle(.blue)
                             .onLongPressGesture(minimumDuration: 3) {
-                                if !adminSession.isAdmin {
+                                if !adminSession.isAdmin && !adminSession.isRestoringSession {
                                     showAdminAuth = true
                                 }
                             }
